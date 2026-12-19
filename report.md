@@ -1,91 +1,62 @@
-# 计算机系统基础（2026 年秋季学期）Lab0：GitLab 实验报告
+# Lab0 实验报告
 
-| 项目 | 内容 |
-| --- | --- |
-| 姓名 / GitHub 账号 | Mount-B |
-| 学号 | 25300680098 |
-| 个人仓库 | <https://github.com/Mount-B/TestLab> |
-| 实验日期 | 2026 年 10 月 9 日 |
-| 实验环境 | Windows 11（10.0.26100）+ WSL2 Ubuntu 26.04.1 LTS（内核 6.18.40.1-microsoft-standard-WSL2）<br>git 2.53.0（WSL）、git 2.52.0（Windows）、MinGW-w64 gcc 16.2.0（本地编译校验） |
-| 报告中的截图 | 均为实验过程中真实终端会话记录（`script` 记录）的渲染图，命令与输出未经改写 |
+- 姓名 / GitHub：Mount-B
+- 学号：25300680098
+- 个人仓库：https://github.com/Mount-B/TestLab
+- 环境：Windows 11 + WSL2（Ubuntu 26.04.1），git 2.53.0
 
----
+这是我第一次用 Git 完整做一次实验。Git 相关的操作都在 WSL 里完成，Windows 这边只用来看文件和写报告。文中截图都是终端里的实际运行记录。
 
-## 一、实验任务完成情况
+## 一、文档里的几个问题
 
-| 任务 | 分值 | 完成情况 |
-| --- | --- | --- |
-| 任务 1：阅读文档，回答文档中的问题 | 15 | 见本文第二节 |
-| 任务 2：用模板仓库建立个人仓库，补全 `main.c` 的 `TODO` 并提交 | 50 | 见 3.2 节，提交 `da12204` |
-| 任务 3：任选两篇网页阅读并概括，谈「为什么要学习 Git」 | 15 | 见本文第四节（选读 Commit Message 规范、语义化版本） |
-| 任务 4：新建 `feature` 分支，两个分支各改一次 `main.c` 并提交，合并时制造并解决冲突 | 10 + 10 | 见 3.3 节，提交 `42c4efa`、`f9701b9`、合并提交 `d091aa9` |
-| 任务 5：在 `main` 分支提交实验报告（Markdown） | 单独评分 | 本文件 `report.md` |
+### 1. 之前有过多人协同开发的经历吗？用什么方式分工？
 
-最终提交历史（`main` 分支）：
+没有。以前课程里的小组作业基本是大家各自写一部分，最后把文件传过来拼成一份，没有用过分枝，也没有 code review。所以这次要在两个分支上各改一次 `main.c`、再合并出冲突，是我第一次碰到合并冲突。
 
-```text
-*   dc03bf5 docs(report): add push and CI verification figure, normalize file modes
-*   429e21b docs(report): add the Lab0 experiment report with terminal screenshots
-*   d091aa9 Merge branch 'feature'
-|\
-| * 42c4efa feat(feature): greet from the feature branch
-* | f9701b9 feat(main): greet from the main branch
-|/
-* da12204 feat(main): print my own sentence to complete the Lab0 TODO
-* 819fc15 Initial commit
-```
+动手之前我其实有点怕冲突，以为会很乱。真看到 Git 的输出反而不慌了：它只是把两个分支各改的内容用 `<<<<<<<`、`=======`、`>>>>>>>` 标出来，让开发者自己挑。我们这次两边都只是改了同一行的一句 `printf`，删掉标记、把两句话都留下，再 `git add`、`git commit` 就好了。现在回头看，冲突本身不算什么问题，主要是得清楚两边各自想干什么。
 
----
+以后要是和同学一起做项目，我打算至少先约定：`main` 保持能跑，每个人从 `main` 拉自己的分支，做完合回去。提交信息也按规范写，方便别人看。
 
-## 二、文档中要求回答的问题
+### 2. 为什么设计"暂存-提交"两个步骤？
 
-### 2.1 你之前有过多人协同开发的经历吗？如果有，你们是使用什么方式分工协作的？
+一开始我也觉得 `git add` 有点多此一举，直接提交不就行了。后来发现自己改东西的时候，工作区里经常同时有好几个不同用途的改动，比如我改了 `main.c`，又顺手存了一个临时文件、或者动了别的文件。有了暂存区，我可以只把这次想提交的文件 `git add` 进去。
 
-**没有。** 在这次实验之前，我没有用 Git / GitHub 与他人协同开发过代码。以往课程里的小组任务基本停留在"各写各的部分、最后由一个人汇总"的层面：没有分支、没有代码评审，改动的同步靠互传文件，也就谈不上真正的并行协作。也正因为如此，我从没遇到过合并冲突，对 `git merge` 的理解此前只停留在文档描述上。
+另外提交之前还能用 `git diff --cached` 看一眼到底要提交什么，发现不对可以用 `git restore --staged` 撤回。没暂存的改动留在工作区，不会进这一次提交。后面做合并冲突时，`git add` 又变成了"这个冲突我解决了"的标记。所以我觉得暂存区更像是一个缓冲，让人能决定这次提交的粒度，而不是工作区里有什么就一次全提交了。
 
-这次 Lab0 是我第一次完整走通"克隆仓库 → 修改并提交 → 切分支 → 两条分支并行修改 → 合并冲突 → 解决冲突 → 推送"的流程。虽然没有真实队友，但让两条分支各自修改 `main.c` 的同一行、再以"第三方"的视角去协调两边的意图，这个过程已经让我体会到多人协作中最容易被忽视的两点：
+### 3. `git branch` 和 `git branch -a` 的区别
 
-1. **冲突本身不是错误，而是"需要人来决策"的信号。** Git 能自动合并一定范围内的改动；一旦两边动了同一处，它就停下来把决定权交还给开发者。真正的协作成本在于读懂对方的意图，而不是敲对命令。
-2. **约定比工具更重要。** 分支怎么命名、一次提交做多少事、提交信息写什么、谁负责合并——这些约定决定了协作是否顺畅，而 Git 的价值正是把这些约定固化成可执行的流程（分支、Pull Request、review、CI）。
+`git branch` 只列本地分支，当前所在的分支前面会有一个 `*`。
 
-以后参与小组项目时，我打算采用"`main` 始终保持可运行 + 每人一个 `feature` 分支 + 完成后开 Pull Request 再合并"的方式，并尽量让每次提交只做一件事、在提交信息中写清改动的动机。
+`git branch -a` 除了本地分支，还会把远程跟踪分支也列出来，名字长这样：`remotes/origin/main`。如果仓库里有多个 worktree，它还会标出分支在哪些 worktree 里被检出。
 
-### 2.2 思考一下，Git 为什么要设计"暂存-提交"两个步骤？
+区别在于它们来自不同的引用命名空间：本地分支在 `refs/heads/` 下，远程跟踪分支在 `refs/remotes/` 下。`git branch -a` 显示的是上一次 `git fetch` 时的状态，不是远端的实时情况；别人新推的分支要先 fetch 才能看到。要看远端有哪些分支就用 `-a`（或者 `-r` 只看远程），要切分支就用 `git switch`。
 
-我认为这不是多余的一步，而是 Git 把"我要提交什么"和"我要记录这次提交"两件事拆开，带来四点好处：
+## 二、实验步骤
 
-1. **提交的原子性与可控性。** 工作区里常常同时存在多个目的不同的改动（修 bug、调格式、加功能）。`git add <file>`、尤其是 `git add -p` 逐块暂存，让我们可以只把"属于这一件事"的改动放进暂存区，写出一条只做一件事的提交。历史干净，回滚（`git revert` / `git bisect`）才有意义——否则一次提交里混了五件事，回退任何一件都要牵连其他。
-2. **提交前可以复核和反悔。** 暂存区是"下一次提交的快照"，`git diff --cached` 能在真正写入历史之前看到"我到底要提交什么"，`git restore --staged` 可以随时把文件从暂存区拿回来。用文档里的话说，就是先放进购物车、确认无误再下单，而不是直接下单。
-3. **提高安全性。** 未暂存的改动不会进入提交，避免把调试代码、临时文件、密钥误提交。工作区里的实验性修改可以一直留着不提交，或者用 `git stash` 收起来，不影响下一次干净提交。
-4. **它是很多进阶功能的基础。** `git commit --amend`（把漏掉的内容补进上一次提交）、`git stash`、合并/变基时"用 `git add` 标记冲突已解决"、部分检出等等，都建立在"工作区 — 暂存区（index） — 版本库"这三层结构上。**简单说：暂存区把 Git 从"保存文件"变成了"编辑历史"，让我们能够主动设计提交的粒度，而不是被动接受工作区的当前状态。**
+### 环境
 
-### 2.3 `git branch` 和 `git branch -a` 的区别是什么？
-
-- `git branch` 只列出**本地分支**（对应 `refs/heads/*`），当前所在分支前面有一个 `*` 号。
-- `git branch -a`（即 `--all`）列出**本地分支 + 远程跟踪分支**，远程分支以 `remotes/origin/xxx` 的形式显示（对应 `refs/remotes/*`）；如果仓库里有多个 worktree，它还会标出被其他 worktree 检出的分支。相关的还有 `git branch -r`，只列远程跟踪分支。
-
-差别来自 Git 的引用命名空间：本地分支和远程跟踪分支是两套引用，`git branch` 默认只看前者。二者的用途也不同：`git branch` 用来确认"我现在有哪些本地分支、在哪个分支上"；`git branch -a` 用来确认"远端有哪些分支"，从而决定要不要先 `git fetch`、`git switch <branch>`（Git 会依据远程跟踪分支自动创建同名的本地跟踪分支）或发起 Pull Request。需要注意的是，**`-a` 列出的远程分支是"上次 fetch 时的快照"**，并不代表远端的实时状态，想看最新情况要先 `git fetch`（或 `git fetch --prune` 清理已删除的远程分支）。
-
----
-
-## 三、实验步骤与截图
-
-### 3.1 环境准备与仓库克隆
-
-按照文档提示，本实验的 Git 操作在 WSL（Ubuntu）中完成：Windows 侧只用来编辑报告、做本地编译校验。先确认身份配置与 SSH 认证：
+在 WSL 里先确认了版本和身份配置：
 
 ```bash
+git --version                      # git version 2.53.0
 git config --global user.name      # Mount-B
 git config --global user.email     # mtb82828690@qq.com
 ssh -T git@github.com              # Hi Mount-B! You've successfully authenticated...
-git clone git@github.com:Mount-B/TestLab.git
 ```
 
-个人仓库 `Mount-B/TestLab` 由课程模板仓库 [ICS-26Fall-FDU/GitLab](https://github.com/ICS-26Fall-FDU/GitLab) 通过 `Use this template → Create a new repository` 生成，初始只有一个 `Initial commit`（`819fc15`），包含 `main.c`、`Makefile`、`README.md` 与 `.github/workflows/classroom.yml`。
+测试 SSH 的时候在 WSL 里本来就有密钥，所以后面克隆、推送都在 WSL 里做了。
 
-### 3.2 任务 2：补全 `main.c` 中的 `TODO` 并提交
+仓库 `Mount-B/TestLab` 是按文档用模板仓库 [ICS-26Fall-FDU/GitLab](https://github.com/ICS-26Fall-FDU/GitLab) 点的 `Use this template` → `Create a new repository` 建的。克隆下来只有一个 `Initial commit`（`819fc15`），里面有 `main.c`、`Makefile`、`README.md` 和 `.github/workflows/classroom.yml`。
 
-模板中 `main.c` 的第 6 行就是需要完成的 `TODO`：把 `printf` 的字符串换成自己想打印的内容（这一点很关键，仓库自带的 autograder 判断标准正是"程序输出与原来的 `Hello, world!` 不同"）。
+### 任务 2：完成 `main.c` 的 TODO
+
+`main.c` 里唯一的 TODO 就是把 `printf` 的字符串换成自己想打印的内容。我改成了：
+
+```c
+printf("Hello, ICS 2026 Fall! This is Mount-B's Lab0.\n");
+```
+
+然后提交：
 
 ```bash
 git add main.c
@@ -93,27 +64,29 @@ git commit -m "feat(main): print my own sentence to complete the Lab0 TODO"
 # [main da12204] feat(main): print my own sentence to complete the Lab0 TODO
 ```
 
+改的时候注意到一个点：仓库自带的 autograder 判断的是程序输出是否和原来的 `Hello, world!` 不同，所以只改注释、不改字符串是不算的。
+
 ![任务 2：克隆仓库、填写 TODO 并提交](assets/fig1-task2-todo-commit.png)
 
-*图 1：任务 2 的完整终端记录——克隆后的仓库状态、模板原文、修改后的 `main.c` 与首次提交。*
+*图 1：克隆后的仓库状态、模板原文、修改后的 `main.c` 和第一次提交。*
 
-### 3.3 任务 4：分支管理与合并冲突
+### 任务 4：分支与合并冲突
 
-**（1）冲突是怎么被"制造"出来的。** 文档中提到 `git merge` 的冲突条件是"两个分支修改了同一文件的同一位置"。因此我让 `feature` 分支和 `main` 分支**修改 `main.c` 的第 6 行（同一个 `printf` 语句）**，这样两个分支从共同祖先 `da12204` 出发各自改写了同一行，Git 的三方合并（base / ours / theirs）无法自动决定取舍，必然产生冲突。
+文档要求两个分支的提交在合并时必须冲突。我让 `feature` 和 `main` 都去改 `main.c` 第 6 行的 `printf`，同一个文件同一行，这样合的时候应该会冲突。
 
 ```bash
-git switch -c feature         # 从 main 创建并切换到 feature 分支
-# 修改第 6 行为 printf("Hello from the feature branch!\n");
+git switch -c feature
+# 把第 6 行改成 printf("Hello from the feature branch!\n");
 git add main.c && git commit -m "feat(feature): greet from the feature branch"   # 42c4efa
 
-git switch main               # 切回 main
-# 修改第 6 行为 printf("Hello from the main branch!\n");
+git switch main
+# 把第 6 行改成 printf("Hello from the main branch!\n");
 git add main.c && git commit -m "feat(main): greet from the main branch"         # f9701b9
 
-git merge feature             # 冲突出现
+git merge feature
 ```
 
-**（2）冲突现场。** `git merge feature` 的输出是：
+合并时的输出：
 
 ```text
 Auto-merging main.c
@@ -121,7 +94,7 @@ CONFLICT (content): Merge conflict in main.c
 Automatic merge failed; fix conflicts and then commit the result.
 ```
 
-此时 `git status` 显示 `Unmerged paths: both modified: main.c`，`main.c` 中被写入了冲突标记：
+`git status` 里 `main.c` 显示 `both modified`，打开文件能看到冲突标记：
 
 ```c
 <<<<<<< HEAD
@@ -131,15 +104,13 @@ Automatic merge failed; fix conflicts and then commit the result.
 >>>>>>> feature
 ```
 
-![任务 4：git merge feature 的冲突现场](assets/fig2-merge-conflict.png)
-
-*图 2：冲突截图——`CONFLICT (content): Merge conflict in main.c`、`both modified` 状态与文件中的 `<<<<<<< / ======= / >>>>>>>` 冲突标记。*
-
-**（3）解决冲突。** 解决思路是：先读懂两个分支各自的意图（都只是想打印一句话），删掉 `<<<<<<<`、`=======`、`>>>>>>>` 三个标记行，保留双方想要的内容并把两句话合并成一句，然后 `git add main.c` 把文件标记为"冲突已解决"，再 `git commit` 完成这次合并提交。
+解决的办法就是删掉这三个标记行，留下自己想保留的内容。我把两句话并成了一句：
 
 ```c
     printf("Hello from the main branch and the feature branch!\n");
 ```
+
+然后：
 
 ```bash
 git add main.c
@@ -147,7 +118,7 @@ git status                    # All conflicts fixed but you are still merging.
 git commit --no-edit          # [main d091aa9] Merge branch 'feature'
 ```
 
-合并后的提交图证明 `feature` 上的提交已经并回 `main`：
+合并后的提交图里能看到两条分支汇到了一起：
 
 ```text
 *   d091aa9 (HEAD -> main) Merge branch 'feature'
@@ -156,15 +127,20 @@ git commit --no-edit          # [main d091aa9] Merge branch 'feature'
 * | f9701b9 feat(main): greet from the main branch
 |/
 * da12204 feat(main): print my own sentence to complete the Lab0 TODO
+* 819fc15 Initial commit
 ```
+
+![任务 4：git merge feature 的冲突现场](assets/fig2-merge-conflict.png)
+
+*图 2：冲突现场，`CONFLICT (content)` 以及文件里的冲突标记。*
 
 ![任务 4：解决冲突并完成合并提交](assets/fig3-resolve-conflict.png)
 
-*图 3：解决冲突的截图——编辑后的 `main.c`、`All conflicts fixed but you are still merging.`、合并提交 `d091aa9` 以及 `git log --graph` 的提交树；最后用 `grep` 确认文件中不再残留任何冲突标记。*
+*图 3：解决冲突后的 `main.c`、合并提交 `d091aa9` 和提交树；最后用 grep 确认没有残留的冲突标记。*
 
-### 3.4 本地编译运行校验
+### 本地编译验证
 
-在推送前，用本地编译器验证合并后的程序能编译且输出确实被修改过：
+推送前在 Windows 侧用 MinGW gcc 编译跑了一下，确认改过的程序能编译、输出也变了：
 
 ```text
 $ gcc -Wall -O2 -o main.exe main.c
@@ -172,13 +148,11 @@ $ ./main.exe
 Hello from the main branch and the feature branch!
 ```
 
-与模板原始的 `Hello, world!` 比较结果为 **PASS**（这正是仓库中 autograder 的判分逻辑）。
-
 ![本地编译与运行校验](assets/fig4-build-verify.png)
 
-*图 4：编译无警告，输出与模板原始输出不同，满足 autograder 的判分条件。*
+*图 4：编译无警告，输出和模板原来不一样。*
 
-### 3.5 推送到 GitHub 与自动评分结果
+### 推送到 GitHub
 
 ```bash
 git push origin main
@@ -186,114 +160,61 @@ git push origin main
 #    819fc15..429e21b  main -> main
 ```
 
-推送后本地 `main` 与 `origin/main` 指向同一个提交，`git status` 显示工作区干净。仓库自带的 `.github/workflows/classroom.yml` 会在 push 时自动运行 `Autograding Tests` 工作流，本次运行的判分点步骤 `Hello World Modified` 结果为 **success**（该步骤的内部逻辑是：编译并运行程序，若输出与 `Hello, world!` 相同则判 FAIL，不同则判 PASS，本次为 PASS）。
-
-```text
-run-autograding-tests   status=completed  conclusion=success
-  Checkout code ................. completed/success
-  Hello World Modified .......... completed/success   <- 判分点
-  Autograding Reporter .......... completed/success
-  Export grade.json ............. completed/success
-  Upload autograding result ..... completed/success
-```
+推送以后仓库里的 GitHub Actions 自己跑了 `Autograding Tests` 工作流，其中 `Hello World Modified` 这一步是 success。这一步的逻辑大概是：编译运行，如果输出和 `Hello, world!` 一样就 FAIL，不一样就 PASS。
 
 ![推送结果与自动评分](assets/fig5-push-verify.png)
 
-*图 5：推送成功后本地与远程一致、完整的提交图，以及 GitHub Actions 自动评分（`Autograding Tests`）的运行结果。*
+*图 5：推送后本地和远程一致，以及 Actions 自动评分的结果。*
 
-**提交入口：** 按文档要求，将个人仓库链接 <https://github.com/Mount-B/TestLab> 提交到 E-Learning 平台。
+最后按文档把仓库链接交到了 E-Learning：https://github.com/Mount-B/TestLab
 
----
+## 三、两篇文章的阅读
 
-## 四、任务 3：两篇文章的阅读概括与"为什么要学习 Git"
+### 《Commit message 和 Change log 编写指南》
 
-### 4.1 《Commit message 和 Change log 编写指南》（阮一峰）
+这篇讲提交信息应该怎么写。作者推荐的格式是：
 
-**内容概括：**
-
-- **为什么需要规范：** 格式化的提交信息能提供更多历史信息、便于按类型过滤查找（`git log --grep feature`），并且可以直接用工具自动生成 Change Log（发布新版本时说明与上一版的差异）。
-- **格式：** 一次提交由 Header、Body、Footer 三部分组成，中间各空一行，任意一行不超过 72（100）个字符：
-  - Header：`<type>(<scope>): <subject>`，其中 `type` 只能是 `feat`（新功能）、`fix`（修 bug）、`docs`（文档）、`style`（格式）、`refactor`（重构）、`test`（测试）、`chore`（构建/工具）七种；`feat` 与 `fix` 一定会进入 Change Log。`subject` 要求动词开头、第一人称现在时、首字母小写、结尾不加句号、不超过 50 字符。
-  - Body：详细描述改动，重点是说明**动机**以及与旧行为的对比。
-  - Footer：只用于两种情况——不兼容改动（以 `BREAKING CHANGE:` 开头）和关闭 Issue（`Closes #234`）；撤销某次提交时用 `revert:` 开头并写明 `This reverts commit <hash>.`。
-- **工具链：** Commitizen（`git cz` 交互式生成合格信息）、validate-commit-msg（作为 `commit-msg` 钩子自动校验）、conventional-changelog（依据规范自动生成 CHANGELOG）。
-
-**我的收获：** 提交信息是写给"未来的自己和协作者"的文档。规范化的价值不只是好看，而是让历史变成**可被机器消费的数据**：能自动生成变更日志、能按类型统计、能配合语义化版本号形成"提交 → 变更日志 → 版本号"的可追溯链条。我在本实验中也按这个规范写了提交信息（`feat(main): ...`）。
-
-### 4.2 《语义化版本 2.0.0》（SemVer）
-
-**内容概括：**
-
-- 版本号必须采用 `X.Y.Z`（主版本号.次版本号.修订号）格式，禁止前导零，且要求软件有明确的**公共 API**。
-- 递增规则：
-  - **修订号 Z**：只做了向下兼容的问题修正时递增；
-  - **次版本号 Y**：出现向下兼容的新功能（或弃用某个 API）时递增，同时修订号归零；
-  - **主版本号 X**：出现不兼容的 API 修改时递增，同时次版本号与修订号归零。
-- `0.y.z` 是初始开发阶段，API 随时可能变；`1.0.0` 标志着公共 API 的成形。**已发布的版本内容不得再修改**，任何改动都必须以新版本发布。
-- 可以在版本号后追加先行版本号（`1.0.0-alpha.1`）和构建元信息（`1.0.0+20130313144700`，比较优先级时忽略）。优先级比较：主、次、修订号按数值比较，先行版本号的优先级低于对应正式版本（`1.0.0-alpha < 1.0.0-alpha.1 < 1.0.0-beta.2 < 1.0.0-rc.1 < 1.0.0`），数字标识符的优先级低于字母标识符。
-- **目的：** 解决"依赖地狱"——当版本号本身携带了兼容性信息，依赖声明（如 `>=3.1.0 <4.0.0`）才真正有意义，包的升级才不会被迫锁死或陷入混乱。
-
-**我的收获：** 版本号不是给市场看的数字，而是**关于接口兼容性的契约**。它和 4.1 的提交规范是同一套思想的延伸：让"改动的影响范围"通过格式化的约定被机器和人都读懂。文档开头提到的"校园 App 打版本号"的例子也让我意识到，日常使用的软件版本号背后就是这套规则。
-
-### 4.3 我对"为什么要学习 Git"的理解
-
-1. **它是当今软件开发的基础设施，而不是一个可选工具。** 开源项目、企业内部代码库、课程实验与 CI/CD 流水线几乎都以 Git 为载体；不会 Git，就等于无法参与绝大多数真实项目的协作。
-2. **它给了我"敢于修改"的底气。** 版本控制能记录每一次变化、随时回退、随时对比。文档开头那个"把 `vector` 换成 `unordered_map` 又后悔"的例子正是没有版本控制时的真实痛点：没有安全网，人就不敢重构，代码只能越来越僵。
-3. **它把协作从"互相迁就"变成"可以并行的工程流程"。** 分支让每个人可以独立开发，合并与冲突解决让分歧被显式地摆到台面上处理，Pull Request + review 让代码质量有制度保障；提交历史还回答"这段代码为什么是这样"这个注释往往回答不了的问题。
-4. **它是一种通用的工程素养训练。** 学会 Git 的过程，其实是在训练"把一次改动讲清楚""把一件事拆成一次提交""用约定而不是用记忆来协作"这些能力——写实验报告、写论文、做项目管理都受益。
-5. **对本课程而言，它是后续所有 Lab 的入口。** 从 Lab0 到之后的数据实验，提交与评分都依赖 Git/GitHub 流程；现在把 `clone → 修改 → add → commit → push → PR` 这条链路练熟，后面的实验就能把精力集中在真正的问题上。
-
----
-
-## 五、实验建议
-
-1. **在文档「实验任务」处附一份最短路径清单。** 文档信息量很大（对新手很友好），但第一次做实验时容易迷失。建议在任务列表后面直接给出一段可复制的命令序列（`clone → 改 TODO → commit → 建 feature 分支 → 两边各改一行 → merge → 解决冲突 → 写报告 → push`），把"必须做的事"和"拓展阅读"分开。
-2. **明确提示"必须修改 `printf` 的内容"。** autograder 的判分点是"程序输出必须与 `Hello, world!` 不同"，但 `TODO` 注释只是说"print a sentence you want"，如果同学只是在文件里加注释、没有改字符串，就会被判 FAIL。建议在任务 2 的提示中写清这一点，或者在模板仓库里提供一个 `make check` 之类的本地自检脚本。
-3. **提示跨 Windows / WSL 开发的两个坑。** 其一，SSH 密钥是在哪个环境里生成的，`git push` 就必须在哪个环境里执行（本机上同时装有 Windows Git 和 WSL Git 时特别容易混淆，建议统一在 WSL 里做实验）；其二，行尾（CRLF/LF）与 `core.autocrlf` 的差异会让模板文件出现"整文件都被修改"的假象，建议在文档里加一句提示。
-4. **关于"必须制造冲突"这一点，建议直接给出最小示例。** 文档要求"两个分支的提交必须在合并时产生冲突"，并让同学自己思考怎么写才会冲突。可以直接点明"两个分支都修改文件的同一行"，同时提醒 `git merge --abort` 可以放弃这次合并、重来一次，降低试错成本。
-5. **可以为报告模板提供骨架。** 例如给出"问题回答 / 实验步骤 / 截图 / 建议"四段式的空白 Markdown 模板，能减少格式上的返工，也让评分标准更直观。
-
----
-
-## 附录 A：本实验使用的关键命令
-
-```bash
-# 环境与准备
-git config --global user.name "Mount-B"
-git config --global user.email "mtb82828690@qq.com"
-ssh -T git@github.com
-git clone git@github.com:Mount-B/TestLab.git
-
-# 任务 2：完成 TODO 并提交
-git add main.c
-git commit -m "feat(main): print my own sentence to complete the Lab0 TODO"
-
-# 任务 4：分支、制造冲突、解决冲突
-git switch -c feature
-git add main.c && git commit -m "feat(feature): greet from the feature branch"
-git switch main
-git add main.c && git commit -m "feat(main): greet from the main branch"
-git merge feature                     # CONFLICT (content): Merge conflict in main.c
-# 编辑 main.c，删除 <<<<<<< / ======= / >>>>>>> 并保留想要的内容
-git add main.c
-git commit --no-edit                  # Merge branch 'feature'
-git log --oneline --graph --decorate --all
-
-# 校验与提交实验报告
-make && ./main && make clean
-git add report.md assets/
-git commit -m "docs(report): add the Lab0 experiment report"
-git push origin main
+```
+<type>(<scope>): <subject>
+// 空一行
+<body>
+// 空一行
+<footer>
 ```
 
-## 附录 B：提交历史
+`type` 有七种：`feat`（新功能）、`fix`（修 bug）、`docs`（文档）、`style`（格式）、`refactor`（重构）、`test`（测试）、`chore`（构建/工具）。`subject` 用动词开头、第一人称现在时、首字母小写、结尾不加句号，尽量不超过 50 个字符；整个 header 不超过 72 个字符。body 要写清楚改动的动机，而不是重复代码里写了什么。footer 用来写 `BREAKING CHANGE:` 或者 `Closes #234` 关 issue；撤销提交用 `revert:` 开头并写 `This reverts commit <hash>.`。
 
-```text
-dc03bf5 docs(report): add push and CI verification figure, normalize file modes
-429e21b docs(report): add the Lab0 experiment report with terminal screenshots
-d091aa9 Merge branch 'feature'
-42c4efa feat(feature): greet from the feature branch
-f9701b9 feat(main): greet from the main branch
-da12204 feat(main): print my own sentence to complete the Lab0 TODO
-819fc15 Initial commit
-```
+文章还提到几个工具：Commitizen 可以交互式生成提交信息，validate-commit-msg 作为 hook 检查格式，conventional-changelog 可以根据提交自动生成 Change log。
+
+我之前写提交信息都是想到什么写什么，比如 "update"、"fix bug" 这种。读完以后试着按这个格式写了下面的提交（`feat(main): ...`），确实以后自己看 log 也会清楚一些。
+
+### 《语义化版本 2.0.0》
+
+版本号 `X.Y.Z` 分别是主版本号、次版本号、修订号：
+
+- 主版本号 X：API 做了不兼容的修改时加；
+- 次版本号 Y：向下兼容地加了新功能时加（弃用某个 API 也算），加的时候修订号归零；
+- 修订号 Z：只做了向下兼容的问题修复时加。
+
+`0.y.z` 表示还在开发初期，API 随时会变；`1.0.0` 说明公共 API 定下来了。已经发布过的版本号不能改内容，改了就得发新版本。
+
+版本号还可以带先行版本号（`1.0.0-alpha.1`）和构建信息（`1.0.0+20130313144700`）。比较优先级的时候，主、次、修订号按数值比，先行版本号比正式版低，数字标识符比字母标识符低。
+
+文章里说这个规范是为了解决"依赖地狱"：如果库声明依赖 `>=3.1.0 <4.0.0`，那么 3.x 的小版本升级都可以放心用，因为次版本号表示向下兼容。
+
+### 为什么要学 Git
+
+我自己的想法比较简单：
+
+一是这门课后面所有的 Lab 都要用 Git 提交，现在不熟练的话后面会很麻烦。这是最实际的原因。
+
+二是 Git 给了改代码的底气。文档开头那个把 `vector` 换成 `unordered_map` 又改回来的例子，如果没有版本控制，之前的代码就真的找不回来了；有了提交历史，改坏了可以退回去，也能看当时为什么这么改。
+
+三是以后看开源项目、提 issue/PR，基本都要会 Git。早点在课程里练熟，比工作以后再学要好。
+
+## 四、一些建议
+
+1. 文档很长，第一次做很容易漏掉任务。建议在"实验任务"后面做一个小 checklist，把要交的文件、要做的步骤列清楚。
+2. 任务 2 最好明确写一句"要改 `printf` 的字符串"，因为文档只说了完成 TODO，而 autograder 看的是输出。我一开始差点以为改注释也算。
+3. 在"制造冲突"那一段，可以加一句提示"两个分支都改同一行"，再提醒 `git merge --abort` 可以放弃这次合并重来，这样同学不会在试错上花太多时间。
+4. SSH key 的问题：密钥是在哪个环境里生成的，clone/push 就得在哪个环境里做。本机 Windows 上没配 key，WSL 里之前生成过，所以我全程在 WSL 里操作。这一点如果写进文档会省不少事。
